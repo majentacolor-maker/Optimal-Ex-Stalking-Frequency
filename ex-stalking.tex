@@ -1,0 +1,242 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=0.95in,top=0.85in,footskip=0.45in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+
+% ---- author block: change these three lines to rebrand the paper ----
+\newcommand{\authorname}{Jimmy Edgar}
+\newcommand{\authoraffil}{Independent Researcher, Department of Post-Relationship Statistics}
+\newcommand{\footerline}{@jimmyedgar $\cdot$ Working Paper No.\ $n^\star=1$}
+% ----------------------------------------------------------------------
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\ttfamily \footerline}
+\fancyfoot[R]{\small \thepage}
+
+\captionsetup{font=small,labelfont=bf}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\vspace{-1.2cm}\Large Optimal Ex-Stalking Frequency: A Bayesian Proof That the Optimal Number of Profile Checks Is One, and That Every Further Check Makes You More Certain of the Wrong Answer}
+\author{\authorname\\[2pt]\normalsize \authoraffil}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+\begin{abstract}
+\noindent Each look at an ex's profile is an observation, and the question behind it is always the same: are they doing better than me? We treat the stalker as a Bayesian. Posterior uncertainty shrinks like $1/n$, so the $n$-th check is worth only $\lambda/[6(n+1)(n+2)]$, and against any positive emotional cost per check the optimal number of checks is small and given in closed form. At a calibration in which knowing everything about your ex is worth two hours of your life and each check costs thirty minutes of your evening, the optimal number of checks is exactly one, and checking a hundred times is rational only if omniscience is worth 107 days. Profiles, however, are curated. A stalker who treats posts as a random sample of days converges with certainty to the wrong answer: an ex who is fine half the time appears fine $80\%$ of the time, and each further check makes the stalker more confident of it. Since both exes curate, both conclude that the other won the breakup.
+\end{abstract}
+
+\section{The Stalking Problem}
+
+\begin{definition}[Stalking problem]\label{def:stalk}
+Let $\theta\in[0,1]$ be the share of days on which your ex is doing better than you, with uniform prior $\theta\sim\mathrm{Beta}(1,1)$. Each profile check reveals one day, $X_i\sim\mathrm{Bernoulli}(\theta)$, independently. After $n$ checks you form the posterior mean $\hat\theta_n$ and suffer \emph{curiosity loss} $\lambda(\hat\theta_n-\theta)^2$; each check costs $c>0$ in emotional damage. You choose $n$ in advance to minimise expected total loss $L(n)=\lambda\,\E(\hat\theta_n-\theta)^2+cn$.
+\end{definition}
+
+\begin{theorem}[The optimal number of checks is one]\label{thm:main}
+The $n$-th check reduces expected curiosity loss by exactly
+\[
+  \Delta_n=\frac{\lambda}{6(n+1)(n+2)},
+\]
+so the optimal number of checks is $n^\star=\Big\lfloor\tfrac12\Big(\sqrt{1+\tfrac{2\lambda}{3c}}-3\Big)\Big\rfloor$, with $n^\star=0$ if and only if $c>\lambda/36$, and $n^\star=1$ if and only if $\lambda/72<c\le\lambda/36$. Calibrate so that perfect knowledge of the ex is worth two hours ($\lambda/12=120$ minutes) and each check costs $c=30$ minutes. Then the first check is worth $40$ minutes, the second $20$, and
+\[
+  n^\star=1 .
+\]
+Checking $100$ times is optimal only if knowing exactly how your ex is doing is worth at least $5151c$, which is $107$ days.
+\end{theorem}
+
+\begin{proof}
+Let $S_n=\sum_{i\le n}X_i$, so $\hat\theta_n=(1+S_n)/(n+2)$. The prior has $\Var\theta=\tfrac1{12}$ and $\E[\theta(1-\theta)]=\tfrac16$, so $\Var S_n=n\E[\theta(1-\theta)]+n^2\Var\theta=\tfrac{n(n+2)}{12}$ and $\Var\hat\theta_n=\tfrac{n}{12(n+2)}$. By the law of total variance the expected posterior variance, which is $\E(\hat\theta_n-\theta)^2$, equals $\tfrac1{12}-\tfrac{n}{12(n+2)}=\tfrac1{6(n+2)}$. Hence $\Delta_n=\tfrac{\lambda}{6}\big(\tfrac1{n+1}-\tfrac1{n+2}\big)=\tfrac{\lambda}{6(n+1)(n+2)}$. Since $\Delta_n$ is decreasing, $L$ is minimised at the largest $n$ with $\Delta_n\ge c$, that is $(n+1)(n+2)\le\lambda/(6c)$, which is the formula. With $\lambda=1440$ and $c=30$, $\lambda/(6c)=8$ lies in $[6,12)$, so $n^\star=1$. For $n^\star\ge100$ one needs $\lambda\ge6\cdot101\cdot102\,c$, i.e.\ $\lambda/12\ge5151c=154{,}530$ minutes.
+\end{proof}
+
+\noindent The optimal number of checks grows only like $\sqrt{\lambda/c}$. To double it, curiosity must quadruple.
+
+\begin{lemma}[Posterior concentration]\label{lem:conc}
+After any $n$ checks, whatever they showed, the posterior variance is at most $1/[4(n+3)]$.
+\end{lemma}
+
+\begin{proof}
+The posterior is $\mathrm{Beta}(\alpha,\beta)$ with $\alpha+\beta=n+2$, whose variance is $\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}\le\frac{1}{4(n+3)}$ since $\alpha\beta\le(\alpha+\beta)^2/4$.
+\end{proof}
+
+\begin{corollary}[Nine is the ceiling]\label{cor:nine}
+A stalker who may decide after each check whether to continue, reacting to what she sees, never benefits from a check after the ninth. More generally it is optimal to stop as soon as $n\ge\lambda/(4c)-3$.
+\end{corollary}
+
+\begin{proof}
+From a posterior with variance $V$, even infinitely many free checks reduce expected loss by at most $\lambda V$, and continuing costs at least $c$. By Lemma~\ref{lem:conc}, $\lambda V\le c$ once $n\ge\lambda/(4c)-3=9$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.88\textwidth, height=5.4cm,
+  xmin=0.4, xmax=8.6, ymin=0, ymax=45, xtick={1,...,8},
+  xlabel={check number $n$}, ylabel={value of the $n$-th check (min)},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,at={(0.98,0.97)},anchor=north east},legend cell align=left,
+  ybar, bar width=14pt]
+  \addplot[fill=blue!25,draw=blue!70!black] coordinates {(1,40) (2,20) (3,12) (4,8) (5,5.714) (6,4.286) (7,3.333) (8,2.667)};
+  \addlegendentry{$\Delta_n=240/[(n+1)(n+2)]$}
+  \draw[very thick,red!70!black] (axis cs:0.4,30) -- (axis cs:8.6,30);
+  \draw[thick,dashed,red!70!black] (axis cs:0.4,15) -- (axis cs:8.6,15);
+  \node[font=\scriptsize,red!70!black,anchor=south west] at (axis cs:3.5,30.5) {cost per check, $c=30$ min: $n^\star=1$};
+  \node[font=\scriptsize,red!70!black,anchor=south west] at (axis cs:3.5,15.5) {burner account, $c=15$ min: $n^\star=2$};
+\end{axis}
+\end{tikzpicture}
+\caption{The value of each additional check (Theorem~\ref{thm:main}) against its emotional cost. Only checks whose bar clears the cost line are worth making. The first check clears it; the second does not, unless made from a burner account (Remark~\ref{rem:burner}).}
+\label{fig:voi}
+\end{figure}
+
+\begin{remark}[Burner accounts]\label{rem:burner}
+Checking from a second account removes the risk of appearing in the viewer list and so, we assume, halves $c$. Then $\lambda/(6c)=16$ and $n^\star=2$. The burner account doubles the optimal number of checks, which is its only theoretical justification.
+\end{remark}
+
+\begin{proposition}[No contact]\label{prop:blackwell}
+Suppose instead that your payoff depends only on what you \emph{do}, and that there is nothing you would do differently whatever you learned (you are not getting back together). Then every check has value exactly zero and $n^\star=0$ for every $c>0$.
+\end{proposition}
+
+\begin{proof}
+With a single action $a$, the expected payoff is $\E\,u(a,\theta)$ with or without the data, so the value of any experiment is zero \cite{blackwell1953,howard1966}.
+\end{proof}
+
+\noindent The curiosity term $\lambda$ is therefore the only reason anybody checks. We take it as a primitive, in the tradition of not asking.
+
+\section{Curated Profiles}
+
+The analysis so far assumes the feed is a random sample of the ex's days. It is not.
+
+\begin{definition}[Curation]\label{def:curation}
+Each day is good with probability $\theta$. A good day is posted with probability $g$ and a bad day with probability $b\le g$, and $r=g/b$ is the \emph{curation ratio}. The stalker, unaware, updates on each post as if it were a randomly chosen day.
+\end{definition}
+
+\begin{theorem}[They are always doing fine]\label{thm:curated}
+Under curation the stalker's posterior concentrates, almost surely and with variance at most $1/[4(n+3)]$, on
+\[
+  \varphi=\frac{r\theta}{r\theta+1-\theta}>\theta \qquad (r>1,\ 0<\theta<1),
+\]
+and on $\varphi=1$ for every $\theta>0$ if bad days are never posted. With $\theta=\tfrac12$ and $r=4$, an ex who is doing better than you half the time appears to be doing better $80\%$ of the time, and after $100$ checks the stalker assigns probability $3.5\times10^{-10}$ to the truth or anything worse.
+\end{theorem}
+
+\begin{proof}
+By Bayes' rule a post shows a good day with probability $\theta g/(\theta g+(1-\theta)b)=\varphi$, independently across posts, so by the strong law $S_n/n\to\varphi$ and $\hat\theta_n=(1+S_n)/(n+2)\to\varphi$ almost surely; Lemma~\ref{lem:conc} bounds the variance. Moreover $\varphi-\theta=\theta(1-\theta)(r-1)/(r\theta+1-\theta)>0$. With $80$ good posts out of $100$ the posterior is $\mathrm{Beta}(81,21)$, and numerical integration gives $\Pr(\theta\le\tfrac12)=3.5\times10^{-10}$.
+\end{proof}
+
+\noindent This is the selection problem of \cite{heckman1979} with the sample selected by the subject, and the posterior is consistent for the wrong parameter, as Bayesian posteriors under misspecification generally are \cite{berk1966}. Checking does not merely fail to correct the error: by Lemma~\ref{lem:conc} each check makes the stalker more certain of it. People are known to underestimate how often others feel bad \cite{jordan2011}; we have shown that they do so optimally.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.9\textwidth, height=5.6cm,
+  xmin=0, xmax=1, ymin=0, ymax=11,
+  xlabel={share of days the ex is doing better than you, $\theta$}, ylabel={posterior density},
+  axis lines=left, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  legend style={font=\footnotesize,draw=none,at={(0.02,0.97)},anchor=north west},legend cell align=left,
+  samples=300]
+  \addplot[thick,gray,domain=0:1] {1};
+  \addlegendentry{$n=0$ (prior)}
+  \addplot[thick,blue!40,domain=0.001:0.999] {exp(3.401197+4*ln(x)+1*ln(1-x))};
+  \addlegendentry{$n=5$}
+  \addplot[thick,blue!65!black,domain=0.001:0.999] {exp(11.530225+16*ln(x)+4*ln(1-x))};
+  \addlegendentry{$n=20$}
+  \addplot[very thick,blue!80!black,domain=0.45:0.999] {exp(52.345755+80*ln(x)+20*ln(1-x))};
+  \addlegendentry{$n=100$}
+  \draw[thick,dashed,green!45!black] (axis cs:0.5,0) -- (axis cs:0.5,10.5);
+  \node[font=\scriptsize,green!45!black,anchor=east] at (axis cs:0.49,4) {truth, $\theta=0.5$};
+  \draw[thick,dotted,red!70!black] (axis cs:0.8,0) -- (axis cs:0.8,10.5);
+  \node[font=\scriptsize,red!70!black,anchor=east,align=right] at (axis cs:0.73,8.5) {what the feed\\says, $\varphi=0.8$};
+\end{axis}
+\end{tikzpicture}
+\caption{The stalker's posterior after $n$ checks of a curated feed with $\theta=\tfrac12$ and $r=4$, at the typical share of good posts (Theorem~\ref{thm:curated}). The posterior concentrates at the rate of Lemma~\ref{lem:conc}, on the wrong value. By $n=100$ the truth lies more than seven posterior standard deviations away.}
+\label{fig:posterior}
+\end{figure}
+
+\begin{corollary}[Everybody lost the breakup]\label{cor:both}
+If both former partners have the same $\theta\in(0,1)$, observe their own days directly and curate with the same $r>1$, then each concludes, with posterior probability tending to one, that the other is doing better. At $\theta=\tfrac12$ and $r=4$, each lives a life that is good half the time and watches one that is good $80\%$ of the time.
+\end{corollary}
+
+\begin{proof}
+Each knows their own $\theta$ and, by Theorem~\ref{thm:curated}, learns $\varphi(\theta)>\theta$ about the other.
+\end{proof}
+
+\noindent This is social comparison \cite{festinger1954} conducted on a sample selected by the person being compared to.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  bx/.style={draw,thick,rounded corners=2pt,minimum height=1.05cm,minimum width=2.35cm,align=center,font=\sffamily\footnotesize},
+  ar/.style={-{Stealth[length=2.4mm]},thick},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1.5pt,align=center}]
+  \node[bx,fill=green!8] (good) at (0,0.75) {good day\\prob.\ $\theta$};
+  \node[bx,fill=red!8] (bad) at (0,-0.75) {bad day\\prob.\ $1-\theta$};
+  \node[bx,fill=gray!10,minimum height=2.6cm] (feed) at (5.2,0) {the feed\\[3pt]good share\\$\varphi=\dfrac{r\theta}{r\theta+1-\theta}$};
+  \node[bx,fill=blue!6,minimum height=2.6cm] (you) at (10,0) {you, at 1\,a.m.\\[3pt]posterior\\$\to\varphi$, not $\theta$};
+  \draw[ar] (good.east) -- node[lab,above,pos=0.45]{posted w.p.\ $g$} ($(feed.west)+(0,0.75)$);
+  \draw[ar] (bad.east) -- node[lab,below,pos=0.45]{posted w.p.\ $b=g/r$} ($(feed.west)+(0,-0.75)$);
+  \draw[ar] (feed) -- node[lab,above]{$n$ checks} (you);
+\end{tikzpicture}
+\caption{The curation filter (Definition~\ref{def:curation}). Days pass through a posting decision that favours good days by a factor $r$. The stalker sees only the output and updates as if it were the input.}
+\label{fig:filter}
+\end{figure}
+
+\section{Practice}
+
+\begin{proposition}[The empirical gap]\label{prop:gap}
+At the calibration of Theorem~\ref{thm:main}, a stalker who checks three times a day for six months ($n=540$, illustrative) gains $120\cdot\frac{540}{542}=119.6$ minutes of curiosity value, pays $270$ hours, and loses a net $268$ hours, or $11.2$ days. Because of Theorem~\ref{thm:curated}, the $119.6$ minutes are an overestimate.
+\end{proposition}
+
+\begin{proof}
+The expected reduction in curiosity loss after $n$ checks is $\lambda\big(\tfrac1{12}-\tfrac1{6(n+2)}\big)=\tfrac{\lambda}{12}\cdot\tfrac{n}{n+2}$; the cost is $cn=540\cdot30$ minutes.
+\end{proof}
+
+\noindent The distance between $n^\star=1$ and $n=540$ is the subject of a literature on time inconsistency \cite{strotz1955,laibson1997}, in which an agent who plans to check once at night checks again at 1~a.m. That literature recommends commitment devices. In the present setting the commitment device is the block button, which sets $c=\infty$ and, by Theorem~\ref{thm:main}, $n^\star=0$. Muting is a weaker device that leaves the profile one search away, which is to say that it leaves it exactly where it was.
+
+\begin{remark}
+Survey evidence finds that keeping tabs on a former partner online is associated with worse recovery from the breakup \cite{marshall2012}. We note only that our model predicts this with no data at all.
+\end{remark}
+
+\section{Conclusion}
+
+Each check of an ex's profile is a draw from a distribution whose parameter you already know almost as well as you ever will. The value of the $n$-th draw falls like $1/n^2$, so a Bayesian with any positive sense of self-preservation checks once, or not at all if there is nothing she would do with the answer. Real profiles are curated, so the draws come from the wrong distribution; the posterior converges anyway, quickly and confidently, to ``they are doing fine''. They are, on the days they post. This paper continues the series on height \cite{edgar2026a}, body count \cite{edgar2026b} and situationships \cite{edgar2026c}.
+
+\paragraph{Data and code availability.} None, as is traditional.
+
+\begin{thebibliography}{99}\small
+\bibitem{berk1966} R.~H. Berk. Limiting behavior of posterior distributions when the model is incorrect. \emph{Annals of Mathematical Statistics}, 37(1):51--58, 1966.
+\bibitem{blackwell1953} D.~Blackwell. Equivalent comparisons of experiments. \emph{Annals of Mathematical Statistics}, 24(2):265--272, 1953.
+\bibitem{edgar2026a} J.~Edgar. On the hyperinflation of self-reported height on dating platforms. Working Paper No.\ $6'0''$, 2026.
+\bibitem{edgar2026b} J.~Edgar. On the conservation of body count. Working Paper No.\ $\sqrt2$, 2026.
+\bibitem{edgar2026c} J.~Edgar. The situationship is a Ponzi scheme. Working Paper No.\ $t^\star\approx3$, 2026.
+\bibitem{festinger1954} L.~Festinger. A theory of social comparison processes. \emph{Human Relations}, 7(2):117--140, 1954.
+\bibitem{heckman1979} J.~J. Heckman. Sample selection bias as a specification error. \emph{Econometrica}, 47(1):153--161, 1979.
+\bibitem{howard1966} R.~A. Howard. Information value theory. \emph{IEEE Transactions on Systems Science and Cybernetics}, 2(1):22--26, 1966.
+\bibitem{jordan2011} A.~H. Jordan, B.~Monin, C.~S. Dweck, et al. Misery has more company than people think: Underestimating the prevalence of others' negative emotions. \emph{Personality and Social Psychology Bulletin}, 37(1), 2011.
+\bibitem{laibson1997} D.~Laibson. Golden eggs and hyperbolic discounting. \emph{Quarterly Journal of Economics}, 112(2):443--477, 1997.
+\bibitem{marshall2012} T.~C. Marshall. Facebook surveillance of former romantic partners: Associations with postbreakup recovery and personal growth. \emph{Cyberpsychology, Behavior, and Social Networking}, 15(10), 2012.
+\bibitem{strotz1955} R.~H. Strotz. Myopia and inconsistency in dynamic utility maximization. \emph{Review of Economic Studies}, 23(3):165--180, 1955.
+\end{thebibliography}
+
+\end{document}
